@@ -7,7 +7,7 @@ interface LitrLogoProps {
 
 export function LitrLogo({ size = 32, showSubtitle = false }: LitrLogoProps) {
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-1.5 select-none">
       <svg
         width={size}
         height={size}
@@ -49,7 +49,7 @@ export function LitrLogo({ size = 32, showSubtitle = false }: LitrLogoProps) {
       <div className="flex flex-col leading-none">
         <span className="text-xl font-bold tracking-tight text-slate-50">Litr</span>
         {showSubtitle && (
-          <span className="mt-1 text-[10px] font-medium tracking-[0.18em] text-slate-400 uppercase">
+          <span className="mt-0.5 text-[9px] font-medium tracking-[0.12em] text-slate-400 uppercase">
             Fuel Station Management
           </span>
         )}
