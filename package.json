@@ -1,0 +1,21 @@
+{
+  "name": "litr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Litr — Multi-station fuel station management, stock reconciliation, and loss prevention platform.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=@litr/web run dev",
+    "dev:mobile": "npm --workspace=@litr/mobile run start",
+    "build:web": "npm --workspace=@litr/web run build",
+    "test": "npm --workspace=@litr/shared run test",
+    "typecheck": "npm --workspace=@litr/shared run typecheck && npm --workspace=@litr/web run typecheck && npm --workspace=@litr/mobile run typecheck",
+    "lint": "npm --workspace=@litr/web run lint"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

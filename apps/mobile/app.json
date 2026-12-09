@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Litr",
+    "slug": "litr",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#07111F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.princecaleb.litr"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#07111F"
+      },
+      "package": "dev.princecaleb.litr"
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}

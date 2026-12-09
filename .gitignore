@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+
+# Expo / React Native
+apps/mobile/.expo/
+apps/mobile/dist/
+apps/mobile/web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Environment & Secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+supabase/.temp/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+coverage/
+.turbo/

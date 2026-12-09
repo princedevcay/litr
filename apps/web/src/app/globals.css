@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #07111f;
+  --bg-surface: #101e33;
+  --bg-surface-elevated: #152742;
+  --border-subtle: #1e3350;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --brand-cyan: #0ea5e9;
+  --brand-cyan-bright: #22d3ee;
+  --brand-amber: #f59e0b;
+  --status-ok: #10b981;
+  --status-critical: #ef4444;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modern Web Guidance: native modal dialog scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: min(90dvh, 720px);
+  max-width: min(92vw, 520px);
+  width: 100%;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+dialog::backdrop {
+  background: rgba(4, 10, 20, 0.76);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Modern Web Guidance: accessible scrollable table region */
+.litr-table-region {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.litr-table-region:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

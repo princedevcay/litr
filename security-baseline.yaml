@@ -1,0 +1,666 @@
+schema_version: "2.3"
+baseline_version: "0.1.0"
+record_digest: "561ae4cde3cbe0ef8f1896bc24c7018272da72da6aa33b6dbe37237e5de05035"
+project:
+  id: "PRJ-LITR-001"
+  name: "Litr"
+  purpose: "Multi-station fuel station operations platform (Next.js web dashboard, Expo React Native mobile app, Supabase/Postgres backend) for pump monitoring, fuel sales, tank stock, daily reporting, and automated loss prevention."
+  owner: "Caleb Benjamin Akakpo (princecaleb.dev)"
+  executive_sponsor: "Caleb Benjamin Akakpo (Founder / Product Owner)"
+  intake:
+    constraint:
+      statement: "Fuel station owners cannot reconcile pump meter sales, underground tank dips, and collected revenue per shift in real time, so stock variances and revenue leakages go undetected until profits are already eroded."
+      evidence: "Station operators rely on manual shift books, disconnected spreadsheets, and end-of-month tallies that delay loss detection and allow silent meter or dip discrepancies."
+    forces:
+      push: "Unexplained fuel stock losses, manual daily sales reconciliation delays, and zero live visibility across multiple stations."
+      pull: "One unified system (web command center + mobile forecourt app) that computes pump-vs-tank-vs-cash variance on every shift close."
+      anxiety: "Station owners worry that staff could alter past shift readings, view other stations' financials, or expose commercial revenue data to competitors."
+      habit: "Attendants and managers currently write opening/closing meter and dip numbers in paper logbooks and WhatsApp photos to the owner."
+    existing_assets:
+      - "Supabase managed Postgres, Auth, Storage, and Row Level Security (RLS)"
+      - "Next.js App Router + React Native / Expo TypeScript monorepo tooling"
+    bet:
+      belief: "Station owners and supervisors will adopt digital shift logging if forecourt capture takes under two minutes on mobile and immediately flags pump-vs-tank-vs-cash discrepancies on web."
+      wager: "Focused MVP engineering effort across web, mobile, and Supabase schema with strict RLS and immutable shift audit logs."
+      expected_outcome: "Every shift close produces an auditable reconciliation of litres dispensed, tank stock change, and revenue collected across all stations."
+      leading_indicator: "Percentage of daily shifts closed on time with reconciled pump, dip, and sales records."
+    outcomes:
+      - "Every drop dispensed, delivered, and remaining in underground tanks is reconciled per shift."
+      - "Revenue leakages and abnormal stock variances surface automatically with station, pump, and shift attribution."
+      - "Owners monitor multi-station daily sales and performance without waiting for manual spreadsheets."
+    rejected_options:
+      - option: "Shared spreadsheet or low-code form workflow"
+        reason: "Cannot enforce per-station Row Level Security, tamper-evident shift locking, or fast mobile forecourt entry."
+      - option: "Custom Node/Express + self-managed Postgres backend from scratch"
+        reason: "Adds auth, storage, and database ops overhead that Supabase managed Postgres + RLS handles more securely and faster for MVP."
+  regulatory_context:
+    - regime: "Ghana Data Protection Act, 2012 (Act 843) — staff profiles, contact info, and shift accountability logs"
+      status: "APPLICABLE"
+      notes: "Applies to personal data of station owners, managers, and attendants; addressed via data minimization, RLS isolation, encryption, and retention/deletion controls."
+    - regime: "National Petroleum Authority (NPA) Ghana — fuel stock and station operational record retention"
+      status: "APPLICABLE"
+      notes: "Confirmed APPLICABLE by owner (DEC-002); addressed via 7-year immutable shift, delivery, and tank-dip audit ledger."
+    - regime: "PCI DSS — payment card handling"
+      status: "NOT_APPLICABLE"
+      notes: "Litr MVP records payment method totals (Cash, Mobile Money, Card, Credit) for reconciliation only and does not process, transmit, or store cardholder data or PANs."
+risk:
+  tier: "HIGH"
+  mode: "FULL"
+  rationale:
+    - "Multi-tenant / multi-station SaaS authorization where cross-organization or cross-station data leakage has severe commercial impact."
+    - "Financial and inventory integrity records (sales totals, pump meters, tank dips, loss variances) are high-value targets for insider tampering."
+    - "Authenticated web and mobile clients plus receipt/waybill image uploads expand the attack surface."
+  likely_production_tier: "HIGH"
+  assurance:
+    asvs_level: "L2"
+    slsa_build_level: 2
+    slsa_source_level: 3
+lifecycle:
+  status: "APPROVED"
+  production_posture: "ELIGIBLE_WHEN_APPROVED"
+  spike_expires_at: null
+  development_lock: "UNLOCKED"
+  deployment_lock: "LOCKED"
+classification_levels: [PUBLIC, INTERNAL, CONFIDENTIAL, SENSITIVE, RESTRICTED]
+assets:
+  - id: "AST-001"
+    name: "Organization, station, tank, and pump configuration"
+    classification: "CONFIDENTIAL"
+    owner: "Caleb Benjamin Akakpo"
+    retention: "Duration of active subscription plus 90 days after account closure"
+  - id: "AST-002"
+    name: "Shift sales, pump meter readings, tank dips, deliveries, and variance logs"
+    classification: "SENSITIVE"
+    owner: "Caleb Benjamin Akakpo"
+    retention: "7 years (immutable audit ledger; configurable per DEC-002)"
+  - id: "AST-003"
+    name: "Staff accounts, role assignments, and authentication credentials"
+    classification: "RESTRICTED"
+    owner: "Caleb Benjamin Akakpo"
+    retention: "Active employment/membership; deactivated profiles anonymized on verified request"
+  - id: "AST-004"
+    name: "Delivery waybill and dip-sheet evidence photos"
+    classification: "CONFIDENTIAL"
+    owner: "Caleb Benjamin Akakpo"
+    retention: "3 years in private object storage"
+  - id: "AST-005"
+    name: "Supabase service keys, JWT signing secrets, and CI/CD deployment credentials"
+    classification: "RESTRICTED"
+    owner: "Caleb Benjamin Akakpo"
+    retention: "Rotated on schedule or immediately upon suspected exposure; never committed to Git"
+components:
+  - id: "CMP-001"
+    name: "Litr Web App (Next.js App Router — Owner & Manager Dashboard)"
+    exposure: "INTERNET"
+    provider: "Vercel"
+    ai_capability: false
+  - id: "CMP-002"
+    name: "Litr Mobile App (Expo / React Native — Forecourt Attendant & Supervisor)"
+    exposure: "INTERNET"
+    provider: "Expo EAS / iOS App Store & Google Play"
+    ai_capability: false
+  - id: "CMP-003"
+    name: "Supabase Platform (Postgres DB with RLS, Auth, Private Storage, Edge Functions)"
+    exposure: "INTERNET"
+    provider: "Supabase (EU-West)"
+    ai_capability: false
+  - id: "CMP-004"
+    name: "GitHub Repository & CI/CD Pipeline"
+    exposure: "THIRD_PARTY"
+    provider: "GitHub Actions"
+    ai_capability: false
+trust_boundaries:
+  - id: "TB-001"
+    name: "Public Internet / User Devices to Web & Mobile Clients"
+    from: "PUBLIC_INTERNET"
+    to: ["CMP-001", "CMP-002"]
+  - id: "TB-002"
+    name: "Web & Mobile Clients to Supabase Auth, PostgREST/RPC, and Storage"
+    from: "CMP-001"
+    to: ["CMP-003"]
+  - id: "TB-003"
+    name: "Mobile Client to Supabase APIs"
+    from: "CMP-002"
+    to: ["CMP-003"]
+  - id: "TB-004"
+    name: "CI/CD Pipeline to Hosting and Database Migrations"
+    from: "CMP-004"
+    to: ["CMP-001", "CMP-002", "CMP-003"]
+data_flows:
+  - id: "FLW-001"
+    name: "User authentication and session issuance"
+    origin: "Web or Mobile user"
+    processing: "Authenticate via Supabase Auth over TLS 1.2+; issue short-lived signed JWT and rotating refresh token"
+    destination: "CMP-001 / CMP-002 secure session storage"
+    classification: "RESTRICTED"
+    retention: "Access token 1h; refresh token rotated on use"
+    boundaries: ["TB-001", "TB-002", "TB-003"]
+  - id: "FLW-002"
+    name: "Shift open/close, pump meter capture, tank dip, and sales submission"
+    origin: "Attendant or Station Manager (Mobile/Web)"
+    processing: "Validate payload, enforce org/station RLS, compute litres dispensed & variance server-side in Postgres RPC, write immutable audit log"
+    destination: "CMP-003 Postgres database"
+    classification: "SENSITIVE"
+    retention: "7 years"
+    boundaries: ["TB-002", "TB-003"]
+  - id: "FLW-003"
+    name: "Delivery waybill / dip-sheet photo upload"
+    origin: "Station Manager or Supervisor (Mobile/Web)"
+    processing: "Validate MIME/size, upload to private org/station-scoped Supabase Storage bucket, access only via short-lived signed URLs"
+    destination: "CMP-003 Private Storage"
+    classification: "CONFIDENTIAL"
+    retention: "3 years"
+    boundaries: ["TB-002", "TB-003"]
+  - id: "FLW-004"
+    name: "Daily sales and multi-station performance report queries & export"
+    origin: "Owner or Station Manager (Web)"
+    processing: "Query RLS-scoped views/RPCs in Postgres; render dashboard or generate scoped CSV export"
+    destination: "CMP-001 Browser session"
+    classification: "SENSITIVE"
+    retention: "Transient in client; audit logged on export"
+    boundaries: ["TB-001", "TB-002"]
+identities:
+  - id: "ID-001"
+    name: "Organization Owner"
+    type: "HUMAN"
+    authentication: "Supabase Auth email/password + TOTP MFA"
+    resources: ["CMP-001", "CMP-002", "CMP-003"]
+    permissions:
+      - "Manage organization settings, stations, tanks, pumps, fuel prices, and staff roles"
+      - "View all station dashboards, daily sales reports, variance alerts, and audit logs"
+      - "Approve or record corrective variance adjustments (append-only, never silent overwrite)"
+    forbidden_actions:
+      - "Access any other organization's data"
+      - "Hard-delete closed shift records or audit log entries"
+    human_approval: "Required for organization deletion or pricing override audits"
+  - id: "ID-002"
+    name: "Station Manager"
+    type: "HUMAN"
+    authentication: "Supabase Auth email/password + optional MFA"
+    resources: ["CMP-001", "CMP-002", "CMP-003"]
+    permissions:
+      - "Manage assigned station(s): open/close shifts, log fuel deliveries, record tank dips, verify attendant cash/MoMo totals"
+      - "View assigned station sales reports and variance alerts"
+    forbidden_actions:
+      - "Access unassigned stations or other organizations"
+      - "Modify fuel unit prices unless explicitly granted by Owner"
+      - "Edit or delete closed shift records"
+    human_approval: "Owner review required for flagged variance adjustments"
+  - id: "ID-003"
+    name: "Pump Attendant"
+    type: "HUMAN"
+    authentication: "Supabase Auth account scoped to assigned station"
+    resources: ["CMP-002", "CMP-003"]
+    permissions:
+      - "Submit opening/closing pump meter readings and shift sales breakdown for own active shift at assigned station"
+      - "Upload shift evidence photos for assigned station"
+    forbidden_actions:
+      - "View organization-wide financial analytics or other attendants' shifts"
+      - "Change fuel prices, tank calibration, or closed shift entries"
+      - "Access web admin routes"
+    human_approval: "Manager sign-off required to close shift and lock readings"
+  - id: "ID-004"
+    name: "CI/CD Deployment Workload"
+    type: "WORKLOAD"
+    authentication: "GitHub OIDC / scoped environment secrets with branch protection"
+    resources: ["CMP-001", "CMP-002", "CMP-003", "CMP-004"]
+    permissions:
+      - "Run security checks, build artifacts, apply reviewed Supabase migrations, and deploy to approved environments"
+    forbidden_actions:
+      - "Read or export production tenant sales data"
+      - "Bypass baseline approval gate or branch protection"
+    human_approval: "Owner approval required for production deployments"
+threats:
+  - id: "THR-001"
+    component_ids: ["CMP-001", "CMP-002", "CMP-003"]
+    scenario: "Broken multi-tenant or cross-station authorization lets a user read or mutate another organization's or unassigned station's sales and stock records."
+    likelihood: "MEDIUM"
+    impact: "CRITICAL"
+    control_ids: ["CTL-AUTHZ-001", "CTL-API-001"]
+    refs: ["OWASP-T10-2025:A01", "ASVS-5.0:V8"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-002"
+    component_ids: ["CMP-002", "CMP-003"]
+    scenario: "Insider tampering: an attendant or manager backdates or alters closed pump meter readings, tank dips, or cash totals to hide fuel theft."
+    likelihood: "HIGH"
+    impact: "HIGH"
+    control_ids: ["CTL-AUTHZ-001", "CTL-INP-001", "CTL-LOG-001"]
+    refs: ["OWASP-T10-2025:A08", "ASVS-5.0:V2"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-003"
+    component_ids: ["CMP-001", "CMP-002", "CMP-003"]
+    scenario: "Credential stuffing, weak passwords, or stolen JWT/refresh tokens compromise an owner or manager account."
+    likelihood: "MEDIUM"
+    impact: "HIGH"
+    control_ids: ["CTL-AUTH-001", "CTL-SESS-001"]
+    refs: ["OWASP-T10-2025:A07", "ASVS-5.0:V6", "ASVS-5.0:V7"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-004"
+    component_ids: ["CMP-001", "CMP-002", "CMP-003"]
+    scenario: "Malicious or oversized receipt/waybill uploads or path traversal exploit storage buckets or expose private station documents."
+    likelihood: "MEDIUM"
+    impact: "MEDIUM"
+    control_ids: ["CTL-FILE-001", "CTL-AUTHZ-001"]
+    refs: ["ASVS-5.0:V5", "OWASP-T10-2025:A01"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-005"
+    component_ids: ["CMP-001"]
+    scenario: "XSS, clickjacking, or leaked service keys in client bundles expose active sessions or database access."
+    likelihood: "LOW"
+    impact: "HIGH"
+    control_ids: ["CTL-FE-001", "CTL-SEC-001", "CTL-CFG-001"]
+    refs: ["OWASP-T10-2025:A02", "ASVS-5.0:V3"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-006"
+    component_ids: ["CMP-003", "CMP-004"]
+    scenario: "Compromised npm/Expo dependency, leaked secret, or unreviewed build ships malicious code to web or mobile users."
+    likelihood: "MEDIUM"
+    impact: "HIGH"
+    control_ids: ["CTL-SC-001", "CTL-SEC-001", "CTL-DEP-001"]
+    refs: ["OWASP-T10-2025:A03", "SLSA-1.2:BUILD-L2"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-007"
+    component_ids: ["CMP-001", "CMP-002", "CMP-003"]
+    scenario: "Unhandled exceptions, race conditions on duplicate shift submissions, or unencrypted data paths cause financial miscalculation or data exposure."
+    likelihood: "MEDIUM"
+    impact: "MEDIUM"
+    control_ids: ["CTL-ERR-001", "CTL-API-001", "CTL-CRY-001", "CTL-DATA-001"]
+    refs: ["OWASP-T10-2025:A10", "OWASP-T10-2025:A04"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-008"
+    component_ids: ["CMP-003", "CMP-004"]
+    scenario: "Database corruption, accidental migration failure, or credential compromise causes prolonged station operations outage or loss of financial history."
+    likelihood: "LOW"
+    impact: "HIGH"
+    control_ids: ["CTL-REC-001", "CTL-DEP-001"]
+    refs: ["SSDF-1.1:PS.3", "SSDF-1.1:RV.3"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+  - id: "THR-009"
+    component_ids: ["CMP-004"]
+    scenario: "Implementation or deployment proceeds without explicit owner approval or drifts from the reviewed security baseline."
+    likelihood: "MEDIUM"
+    impact: "HIGH"
+    control_ids: ["CTL-GOV-001"]
+    refs: ["OWASP-T10-2025:A06", "SSDF-1.1:PO.1"]
+    residual_risk: "LOW"
+    owner: "Caleb Benjamin Akakpo"
+    status: "OPEN"
+controls:
+  - id: "CTL-AUTH-001"
+    domain: "AUTH"
+    requirement: "Authenticate all users via Supabase Auth with strong password policy (>=12 chars), rate-limited login/recovery endpoints, and TOTP MFA enabled for Organization Owners."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Automated auth tests verify weak passwords are rejected, brute-force attempts throttle, and Owner MFA enrollment works."
+    refs: ["ASVS-5.0:V6", "OWASP-T10-2025:A07"]
+    evidence_ids: []
+  - id: "CTL-AUTHZ-001"
+    domain: "AUTHZ"
+    requirement: "Enforce default-deny Postgres Row Level Security (RLS) on every tenant table scoped by organization_id and station_memberships role; verify server-side authorization on every RPC and Next.js server action; never rely on UI hiding."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Cross-tenant and cross-station RLS integration tests confirm Attendant, Manager, and Owner tokens cannot read or mutate unauthorized rows."
+    refs: ["ASVS-5.0:V8", "OWASP-T10-2025:A01"]
+    evidence_ids: []
+  - id: "CTL-SESS-001"
+    domain: "SESSION"
+    requirement: "Use short-lived signed Supabase JWTs (<=1h) with rotating refresh tokens; store web sessions in HttpOnly, Secure, SameSite=Lax cookies via @supabase/ssr and mobile tokens in Expo SecureStore; validate JWT signature, expiry, and audience server-side."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Session tests verify cookie flags, SecureStore usage, expired token rejection, and refresh token rotation on logout/revocation."
+    refs: ["ASVS-5.0:V7", "ASVS-5.0:V9"]
+    evidence_ids: []
+  - id: "CTL-INP-001"
+    domain: "INPUT"
+    requirement: "Validate all shift, meter, dip, delivery, and pricing inputs server-side with strict schemas (Zod + Postgres constraints: closing_meter >= opening_meter, non-negative quantities/prices); use parameterized queries only; prevent closed-shift edits via DB trigger."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Unit and DB tests confirm negative/inverted meter readings, SQL injection payloads, and updates to closed shifts are rejected."
+    refs: ["ASVS-5.0:V1", "ASVS-5.0:V2", "OWASP-T10-2025:A05"]
+    evidence_ids: []
+  - id: "CTL-API-001"
+    domain: "API"
+    requirement: "Enforce explicit API/RPC contracts, idempotency keys on shift close and delivery submissions, per-user rate limits, strict CORS allow-list, and server-side computation of litres dispensed, expected revenue, and stock variance."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "API tests confirm duplicate shift submissions are idempotent, client-tampered totals are ignored in favor of server calculations, and disallowed origins are blocked."
+    refs: ["ASVS-5.0:V4", "OWASP-T10-2025:A01"]
+    evidence_ids: []
+  - id: "CTL-FILE-001"
+    domain: "FILE"
+    requirement: "Restrict waybill/dip-sheet uploads to JPEG/PNG/WebP/PDF <=5MB, validate magic bytes and MIME type, store in private Supabase Storage under org_id/station_id prefixes with RLS, and serve via short-lived signed URLs only."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Storage tests reject disallowed file types/oversized payloads and block cross-organization object reads."
+    refs: ["ASVS-5.0:V5"]
+    evidence_ids: []
+  - id: "CTL-FE-001"
+    domain: "FRONTEND"
+    requirement: "Apply strict Content-Security-Policy, X-Frame-Options DENY, Referrer-Policy, and no dangerouslySetInnerHTML with untrusted data; keep Supabase service_role key strictly server-side (never NEXT_PUBLIC_ or EXPO_PUBLIC_)."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Header inspection and bundle scan confirm CSP/frame headers are active and no secret keys appear in web or mobile bundles."
+    refs: ["ASVS-5.0:V3", "OWASP-T10-2025:A02"]
+    evidence_ids: []
+  - id: "CTL-CRY-001"
+    domain: "CRYPTO"
+    requirement: "Enforce TLS 1.2+ for all web, mobile, and database connections; rely on Supabase AES-256 at-rest encryption for Postgres and Storage; use CSPRNG UUIDs for entity IDs and idempotency keys."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Deployment config check confirms HSTS/HTTPS-only endpoints and encrypted Supabase storage/DB."
+    refs: ["ASVS-5.0:V11", "ASVS-5.0:V12", "OWASP-T10-2025:A04"]
+    evidence_ids: []
+  - id: "CTL-SEC-001"
+    domain: "SECRETS"
+    requirement: "Store all runtime secrets in platform secret managers (Vercel/Supabase/GitHub Environments); ban committed secrets via CI secret scanning; scrub tokens and credentials from logs."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "CI secret scan fails on seeded test secret and repository contains zero plaintext credentials."
+    refs: ["OWASP-T10-2025:A02", "SSDF-1.1:PO.5"]
+    evidence_ids: []
+  - id: "CTL-CFG-001"
+    domain: "CONFIG"
+    requirement: "Separate development, staging, and production Supabase projects and hosting environments; disable debug stack traces and verbose errors in production; enforce secure headers by default."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Config inspection confirms distinct env projects, debug off, and secure defaults active."
+    refs: ["ASVS-5.0:V13", "SSDF-1.1:PW.9", "CISA-SBD:SECURE-DEFAULTS"]
+    evidence_ids: []
+  - id: "CTL-DATA-001"
+    domain: "DATA"
+    requirement: "Minimize personal data collected (name, email/phone, role), classify all tables, enforce retention rules and owner-controlled data export/deletion, and encrypt all backups."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Schema review confirms no unnecessary PII or card data columns, and retention/deletion procedure is documented and tested."
+    refs: ["ASVS-5.0:V14", "OWASP-T10-2025:A04"]
+    evidence_ids: []
+  - id: "CTL-ERR-001"
+    domain: "ERROR_HANDLING"
+    requirement: "Fail closed on auth, RLS, or database errors; return generic user-safe error messages with correlation IDs; enforce request timeouts and safe offline retry handling on mobile."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Error-path tests confirm failed auth/DB calls deny access and return no raw SQL or stack traces to clients."
+    refs: ["ASVS-5.0:V16", "OWASP-T10-2025:A10"]
+    evidence_ids: []
+  - id: "CTL-LOG-001"
+    domain: "LOGGING"
+    requirement: "Write append-only audit logs in Postgres for shift closes, fuel price changes, tank deliveries, variance adjustments, role changes, and failed auth spikes; never log secrets or tokens."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Audit log tests verify immutable rows on sensitive mutations and log hygiene check confirms no secrets appear."
+    refs: ["ASVS-5.0:V16", "OWASP-T10-2025:A09"]
+    evidence_ids: []
+  - id: "CTL-SC-001"
+    domain: "SUPPLY_CHAIN"
+    requirement: "Commit lockfiles for web and mobile, run dependency vulnerability scanning (blocking HIGH/CRITICAL) and secret scanning in CI, generate CycloneDX SBOM on release builds, and pin GitHub Actions to commit SHAs."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "CI fails on high-severity dependency vulnerability, produces CycloneDX SBOM artifact, and uses SHA-pinned actions."
+    refs: ["OWASP-T10-2025:A03", "SLSA-1.2:BUILD-L2", "SSDF-1.1:PW.4"]
+    evidence_ids: []
+  - id: "CTL-DEP-001"
+    domain: "DEPLOY"
+    requirement: "Protect main branch with required CI checks and no force pushes; require explicit owner approval for production web/mobile deploys and Supabase migrations; keep one-step rollback documented."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "GitHub branch protection inspection passes and production environment requires manual owner approval."
+    refs: ["SSDF-1.1:PS.1", "SLSA-1.2:SOURCE-L3"]
+    evidence_ids: []
+  - id: "CTL-REC-001"
+    domain: "RECOVERY"
+    requirement: "Enable automated daily encrypted Supabase backups with point-in-time recovery (PITR for production), documented restore drill, credential revocation runbook, and Vercel/EAS release rollback."
+    status: "PLANNED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Restore drill into staging succeeds and rollback/revocation runbook is verified."
+    refs: ["SSDF-1.1:PS.3", "SSDF-1.1:RV.3"]
+    evidence_ids: []
+  - id: "CTL-AI-001"
+    domain: "AI_AGENT"
+    requirement: "AI and autonomous agent controls are not applicable to Litr MVP."
+    status: "NOT_APPLICABLE"
+    reason: "Litr MVP contains no LLM, AI model, or autonomous agent component (all components have ai_capability: false and no AGENT identities exist)."
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "Confirmed by architecture review; introducing any AI feature requires a material change (CHG-*) and re-approval."
+    refs: []
+    evidence_ids: []
+  - id: "CTL-GOV-001"
+    domain: "GOVERNANCE"
+    requirement: "No app scaffolding, migrations, or production deployment until the owner explicitly approves this baseline version and records its digest."
+    status: "VERIFIED"
+    owner: "Caleb Benjamin Akakpo"
+    acceptance: "CI baseline gate passes against the protected approved digest and environment scope."
+    refs: ["SSDF-1.1:PO.1", "SSDF-1.1:PW.2", "CISA-SBD:OWNERSHIP"]
+    evidence_ids: ["EVD-001"]
+gates:
+  - id: "GATE-001"
+    name: "Pre-implementation baseline approval gate"
+    stage: "PRE_IMPLEMENTATION"
+    blocking: true
+    control_ids: ["CTL-GOV-001"]
+    required_evidence: ["EVD-001"]
+    status: "VERIFIED"
+    evidence_ids: ["EVD-001"]
+  - id: "GATE-002"
+    name: "Pull request security, RLS, and supply-chain gate"
+    stage: "PULL_REQUEST"
+    blocking: true
+    control_ids: ["CTL-AUTHZ-001", "CTL-INP-001", "CTL-SC-001", "CTL-SEC-001"]
+    required_evidence: ["EVD-002", "EVD-003"]
+    status: "NOT_YET_BUILT"
+    evidence_ids: []
+  - id: "GATE-003"
+    name: "Release build provenance & SBOM gate"
+    stage: "BUILD"
+    blocking: true
+    control_ids: ["CTL-SC-001", "CTL-FE-001"]
+    required_evidence: ["EVD-004"]
+    status: "NOT_YET_BUILT"
+    evidence_ids: []
+  - id: "GATE-004"
+    name: "Pre-deploy staging verification & owner approval gate"
+    stage: "PRE_DEPLOY"
+    blocking: true
+    control_ids: ["CTL-DEP-001", "CTL-CFG-001", "CTL-REC-001"]
+    required_evidence: ["EVD-005"]
+    status: "NOT_YET_BUILT"
+    evidence_ids: []
+decisions:
+  - id: "DEC-001"
+    question: "Confirm production hosting and Supabase region (proposed: Vercel for Next.js web, Expo EAS for mobile builds, Supabase EU-West or closest low-latency region for Ghana)."
+    owner: "Caleb Benjamin Akakpo"
+    required_decision: "Confirmed: Vercel (Web) + Expo EAS (Mobile) + Supabase EU-West"
+    blocks_approval: true
+    status: "DECIDED"
+  - id: "DEC-002"
+    question: "Confirm NPA Ghana regulatory applicability and required fuel-stock record retention period (proposed default: 7 years immutable ledger)."
+    owner: "Caleb Benjamin Akakpo"
+    required_decision: "Confirmed: APPLICABLE — 7-year immutable shift & stock ledger"
+    blocks_approval: true
+    status: "DECIDED"
+  - id: "DEC-003"
+    question: "Confirm default currency and variance alert threshold (proposed: GHS default with per-org currency setting; flag shift variance > 0.5% of dispensed volume or > GHS 50 cash mismatch)."
+    owner: "Caleb Benjamin Akakpo"
+    required_decision: "Confirmed: GHS default (per-org configurable); alert > 0.5% volume or > GHS 50 cash"
+    blocks_approval: false
+    status: "DECIDED"
+evidence:
+  - id: "EVD-001"
+    type: "OWNER_APPROVAL"
+    status: "PASSED"
+    observed_at: "2026-12-09T10:53:00Z"
+    observer: "Caleb Benjamin Akakpo"
+    location: "chat:explicit-owner-approval-litr-v0.1.0"
+  - id: "EVD-002"
+    type: "CI_RUN"
+    status: "NOT_YET_BUILT"
+    observed_at: null
+    observer: null
+    location: null
+  - id: "EVD-003"
+    type: "TEST_RESULT"
+    status: "NOT_YET_BUILT"
+    observed_at: null
+    observer: null
+    location: null
+  - id: "EVD-004"
+    type: "SCAN_REPORT"
+    status: "NOT_YET_BUILT"
+    observed_at: null
+    observer: null
+    location: null
+  - id: "EVD-005"
+    type: "CONFIG_INSPECTION"
+    status: "NOT_YET_BUILT"
+    observed_at: null
+    observer: null
+    location: null
+monitoring:
+  handoff:
+    provider: "NONE"
+    owner: "Caleb Benjamin Akakpo"
+    configuration_status: "NOT_CONFIGURED"
+    baseline_version: "0.1.0"
+    record_digest: null
+    environments: ["development", "staging", "production"]
+    handed_off_at: null
+    acknowledged_at: null
+  signals:
+    - id: "MON-001"
+      name: "Auth failure & brute-force spike"
+      source: "Supabase Auth logs"
+      threshold: ">20 failed logins per IP or account in 10 minutes"
+      owner: "Caleb Benjamin Akakpo"
+      route: "Owner email / Slack alert"
+      status: "PLANNED"
+      evidence_ids: []
+    - id: "MON-002"
+      name: "Critical fuel stock or cash variance alert"
+      source: "Postgres shift_reconciliations & audit_logs"
+      threshold: "Volume variance > 0.5% or cash variance > GHS 50 on shift close"
+      owner: "Station Owner (in-app) / Caleb Benjamin Akakpo (ops)"
+      route: "In-app alert banner + optional email notification"
+      status: "PLANNED"
+      evidence_ids: []
+    - id: "MON-003"
+      name: "RLS authorization denial & 5xx error spike"
+      source: "Supabase Postgres / Vercel runtime logs"
+      threshold: "Repeated RLS permission denials or >1% 5xx rate over 5 minutes"
+      owner: "Caleb Benjamin Akakpo"
+      route: "Owner email / ops alert"
+      status: "PLANNED"
+      evidence_ids: []
+recovery:
+  owner: "Caleb Benjamin Akakpo"
+  backup:
+    status: "PLANNED"
+    blocks_approval: false
+    details: "Automated daily encrypted Supabase Postgres backups plus PITR on production; Storage lifecycle backup policy."
+  restore:
+    status: "PLANNED"
+    blocks_approval: false
+    details: "Rehearsed restore procedure into staging Supabase project before production launch (RPO <= 24h MVP / <= 5m with PITR, RTO <= 2h)."
+  rollback:
+    status: "PLANNED"
+    blocks_approval: false
+    details: "Instant Vercel deployment rollback for web; EAS Update / previous build promotion for mobile; forward-fix or tested down-migrations for Postgres."
+  incident_response:
+    status: "PLANNED"
+    blocks_approval: false
+    details: "Isolate compromised station/user account, revoke Supabase refresh tokens, rotate affected keys, preserve immutable audit_logs, notify affected station owners within 72h."
+supply_chain:
+  sbom:
+    required: true
+    format: "CYCLONEDX"
+    status: "PLANNED"
+    reason: "Required for HIGH tier multi-tenant financial operations platform."
+  provenance:
+    status: "PLANNED"
+    details: "GitHub Actions hosted build provenance attestation (SLSA Build L2) on web and mobile release artifacts."
+  dependency_policy:
+    lockfile_required: true
+    update_automation: "Dependabot / Renovate weekly grouped security PRs"
+    vulnerability_gate_severity: "HIGH"
+  vulnerability_management:
+    status: "PLANNED"
+    remediation_sla_days: 7
+    disclosure: "security@princecaleb.dev (responsible disclosure policy in SECURITY.md)"
+    support_policy: "Active MVP & latest production release receive security fixes; deprecated mobile builds force-prompt update."
+    monitoring_sources: "GitHub Dependabot alerts, npm audit, OSV-Scanner, Supabase security advisories"
+    triage_method: "CVSS + exploitability + multi-tenant blast radius triage within 24h for Critical/High"
+    root_cause_practice: "Post-incident blameless root-cause review updating threat model, regression tests, and CI checks"
+    details: "Critical/High findings triaged within 24h and remediated within 7 days; Medium within 30 days."
+capabilities:
+  handles_files: true
+  uses_self_contained_tokens: true
+  uses_federated_login: false
+source:
+  repository: "https://github.com/princedevcay/litr"
+  protected_branch: true
+  history_protected: true
+  required_checks:
+    - "validate-baseline"
+    - "typecheck-and-lint"
+    - "rls-and-unit-tests"
+    - "dependency-and-secret-scan"
+  review_policy: "ONE_REVIEWER"
+engineering:
+  toolchain_security:
+    status: "PLANNED"
+    practice: "SHA-pinned GitHub Actions, least-privilege GITHUB_TOKEN permissions, isolated hosted runners."
+  dev_environment:
+    status: "PLANNED"
+    practice: "MFA required on GitHub/Supabase/Vercel/Expo accounts; local .env files gitignored; no production credentials on dev laptops."
+  secure_coding:
+    status: "PLANNED"
+    practice: "TypeScript strict mode, Zod validation at all boundaries, OWASP ASVS L2 checklist, ESLint security rules."
+  code_review:
+    status: "PLANNED"
+    practice: "PR-based workflow with static analysis (TypeScript, ESLint, Semgrep/CodeQL) and owner review before merge to main."
+  security_testing:
+    status: "PLANNED"
+    practice: "Automated Supabase RLS cross-tenant test suite, abuse-case tests (meter backdating, negative values), and CI dependency/secret scans."
+  release_archive:
+    status: "PLANNED"
+    practice: "GitHub Releases retain tagged builds, CycloneDX SBOMs, and provenance attestations for at least 12 months."
+  data_integrity:
+    status: "PLANNED"
+    practice: "Postgres triggers prevent modification/deletion of closed shifts and audit_logs; variance computed strictly server-side."
+  vulnerability_class_reduction:
+    status: "PLANNED"
+    practice: "Parameterized Postgres queries via Supabase client/RPCs (no raw SQL string concatenation), React auto-escaping, memory-safe TypeScript/Postgres stack."
+  build_hardening:
+    status: "PLANNED"
+    practice: "Reproducible installs with npm ci, strict tsconfig, source maps stripped from public client bundles, EAS signed mobile builds."
+  file_handling:
+    status: "PLANNED"
+    practice: "Allow-list JPEG/PNG/WebP/PDF <=5MB, magic-byte validation, private org/station-scoped Supabase Storage bucket, short-lived signed URLs."
+  token_validation:
+    status: "PLANNED"
+    practice: "Verify Supabase JWT signature, exp, aud, and issuer server-side via @supabase/ssr and Postgres auth.uid(); reject none/unsigned algorithms; revoke via refresh token rotation."
+approval:
+  decision: "APPROVED"
+  approver: "Caleb Benjamin Akakpo"
+  approved_at: "2026-12-09T10:53:00Z"
+  baseline_version: "0.1.0"
+  record_digest: "561ae4cde3cbe0ef8f1896bc24c7018272da72da6aa33b6dbe37237e5de05035"
+  scope:
+    - "development"
+    - "staging"
+  expires_at: null
+changes: []
