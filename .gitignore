@@ -23,6 +23,7 @@ apps/mobile/web-build/
 .env.local
 .env.*.local
 supabase/.temp/
+.vercel/
 
 # Logs & OS
 *.log
@@ -30,3 +31,5 @@ supabase/.temp/
 Thumbs.db
 coverage/
 .turbo/
+.vercel
+.env*
