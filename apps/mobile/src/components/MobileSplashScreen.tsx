@@ -1,27 +1,41 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import { LitrDropletSvg } from "./SvgVisuals";
 import { COLORS } from "../theme";
-
-const STAGES = [
-  { threshold: 0, label: "Connecting forecourt telemetry…" },
-  { threshold: 30, label: "Syncing underground tank ATG & dips…" },
-  { threshold: 62, label: "Verifying shift ledger & loss prevention…" },
-  { threshold: 88, label: "Ready — launching Litr" },
-];
 
 export function MobileSplashScreen({ onFinish }: { onFinish: () => void }) {
   const [progress, setProgress] = useState(0);
   const fadeAnim = useRef(new Animated.Value(1)).current;
-  const scaleAnim = useRef(new Animated.Value(0.9)).current;
+  const dropY = useRef(new Animated.Value(-16)).current;
+  const dropScale = useRef(new Animated.Value(0.75)).current;
+  const floatY = useRef(new Animated.Value(0)).current;
+  const rippleScale = useRef(new Animated.Value(0.8)).current;
+  const rippleOpacity = useRef(new Animated.Value(0.6)).current;
 
   useEffect(() => {
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      friction: 6,
-      tension: 65,
-      useNativeDriver: true,
-    }).start();
+    Animated.parallel([
+      Animated.spring(dropScale, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
+      Animated.timing(dropY, {
+        toValue: 0,
+        duration: 550,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatY, { toValue: -6, duration: 900, useNativeDriver: true }),
+        Animated.timing(floatY, { toValue: 0, duration: 900, useNativeDriver: true }),
+      ])
+    ).start();
+
+    Animated.loop(
+      Animated.parallel([
+        Animated.timing(rippleScale, { toValue: 1.75, duration: 1400, useNativeDriver: true }),
+        Animated.timing(rippleOpacity, { toValue: 0, duration: 1400, useNativeDriver: true }),
+      ])
+    ).start();
 
     let current = 0;
     const interval = setInterval(() => {
@@ -32,44 +46,49 @@ export function MobileSplashScreen({ onFinish }: { onFinish: () => void }) {
         setTimeout(() => {
           Animated.timing(fadeAnim, {
             toValue: 0,
-            duration: 320,
+            duration: 300,
             useNativeDriver: true,
           }).start(() => onFinish());
-        }, 180);
+        }, 160);
       }
-    }, 85);
+    }, 80);
 
     return () => clearInterval(interval);
-  }, [fadeAnim, onFinish, scaleAnim]);
-
-  const stage = [...STAGES].reverse().find((s) => progress >= s.threshold) ?? STAGES[0];
+  }, [dropScale, dropY, fadeAnim, floatY, onFinish, rippleOpacity, rippleScale]);
 
   return (
     <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-      <Animated.View style={[styles.centerBlock, { transform: [{ scale: scaleAnim }] }]}>
-        <View style={styles.logoCard}>
-          <LitrDropletSvg size={54} />
-          <Text style={styles.brand}>Litr</Text>
-          <Text style={styles.subBrand}>FUEL STATION MANAGEMENT</Text>
-        </View>
+      <View style={styles.logoArea}>
+        <Animated.View
+          style={[
+            styles.rippleRing,
+            { opacity: rippleOpacity, transform: [{ scale: rippleScale }] },
+          ]}
+        />
+        <Animated.View
+          style={{
+            transform: [
+              { translateY: Animated.add(dropY, floatY) },
+              { scale: dropScale },
+            ],
+          }}
+        >
+          <LitrDropletSvg size={72} />
+        </Animated.View>
+      </View>
 
-        <Text style={styles.tagline}>
-          Every drop counts. Every sale matters.
-        </Text>
-        <Text style={styles.desc}>
-          Every loss must be accounted for — pump monitoring, tank reconciliation &amp; loss prevention.
-        </Text>
+      <Text style={styles.brand}>Litr</Text>
+      <Text style={styles.tagline}>EVERY DROP COUNTS</Text>
 
-        <View style={styles.progressBlock}>
-          <View style={styles.progressHeader}>
-            <Text style={styles.stageText}>{stage.label}</Text>
-            <Text style={styles.pctText}>{progress}%</Text>
-          </View>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${progress}%` }]} />
-          </View>
+      <View style={styles.progressBlock}>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${progress}%` }]} />
         </View>
-      </Animated.View>
+        <View style={styles.progressRow}>
+          <Text style={styles.loadingText}>Loading</Text>
+          <Text style={styles.pctText}>{progress}%</Text>
+        </View>
+      </View>
     </Animated.View>
   );
 }
@@ -81,60 +100,40 @@ const styles = StyleSheet.create({
     backgroundColor: "#060F1D",
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
+    padding: 28,
   },
-  centerBlock: { width: "100%", alignItems: "center" },
-  logoCard: {
+  logoArea: {
+    width: 110,
+    height: 110,
     alignItems: "center",
-    backgroundColor: "#0B1728",
-    borderColor: COLORS.borderSubtle,
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 32,
-    paddingVertical: 22,
-    marginBottom: 20,
+    justifyContent: "center",
+  },
+  rippleRing: {
+    position: "absolute",
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 1.5,
+    borderColor: "rgba(56, 189, 248, 0.55)",
   },
   brand: {
-    fontSize: 28,
+    fontSize: 34,
     fontWeight: "800",
     color: COLORS.textPrimary,
     marginTop: 8,
-    letterSpacing: -0.4,
-  },
-  subBrand: {
-    fontSize: 9,
-    fontWeight: "700",
-    color: COLORS.textSecondary,
-    letterSpacing: 2,
-    marginTop: 3,
+    letterSpacing: -0.5,
   },
   tagline: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: COLORS.textPrimary,
-    textAlign: "center",
-  },
-  desc: {
-    fontSize: 12,
+    fontSize: 10,
+    fontWeight: "600",
     color: COLORS.textSecondary,
-    textAlign: "center",
-    marginTop: 6,
-    lineHeight: 18,
+    letterSpacing: 2.6,
+    marginTop: 4,
   },
-  progressBlock: { width: "100%", marginTop: 28, gap: 8 },
-  progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  stageText: { fontSize: 11, color: "#CBD5E1", fontWeight: "600" },
-  pctText: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: COLORS.cyanBright,
-    fontVariant: ["tabular-nums"],
-  },
+  progressBlock: { width: 200, marginTop: 40, gap: 6 },
   track: {
-    height: 7,
-    backgroundColor: COLORS.bgSurface,
-    borderColor: COLORS.borderSubtle,
-    borderWidth: 1,
+    height: 4,
+    backgroundColor: "#13233A",
     borderRadius: 999,
     overflow: "hidden",
   },
@@ -142,5 +141,13 @@ const styles = StyleSheet.create({
     height: "100%",
     backgroundColor: COLORS.cyanBright,
     borderRadius: 999,
+  },
+  progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  loadingText: { fontSize: 10, color: COLORS.textMuted },
+  pctText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: COLORS.cyanBright,
+    fontVariant: ["tabular-nums"],
   },
 });

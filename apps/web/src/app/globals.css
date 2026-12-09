@@ -59,6 +59,107 @@ dialog::backdrop {
   border-radius: 12px;
 }
 
+/* Animated Litr Splash Logo Keyframes */
+@keyframes litr-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.72);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes litr-flame-ignite {
+  0% {
+    opacity: 0;
+    transform: translate(6px, 10px) scale(0.35);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(0, -1px) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes litr-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes litr-flame-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.45));
+  }
+  50% {
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.85));
+  }
+}
+
+@keyframes litr-ripple {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes litr-wordmark-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.litr-anim-float {
+  animation: litr-float 2.6s ease-in-out infinite;
+}
+
+.litr-anim-cyan {
+  transform-origin: 18px 20px;
+  animation: litr-drop-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.litr-anim-amber {
+  transform-origin: 26px 28px;
+  opacity: 0;
+  animation:
+    litr-flame-ignite 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards,
+    litr-flame-pulse 1.8s ease-in-out 0.95s infinite;
+}
+
+.litr-anim-ripple {
+  animation: litr-ripple 1.8s ease-out infinite;
+}
+
+.litr-anim-wordmark {
+  opacity: 0;
+  animation: litr-wordmark-in 0.55s ease-out 0.35s forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
