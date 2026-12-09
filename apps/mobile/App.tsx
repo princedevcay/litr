@@ -8,6 +8,7 @@ import { TanksScreen } from "./src/screens/TanksScreen";
 import { SalesScreen } from "./src/screens/SalesScreen";
 import { ReportsScreen } from "./src/screens/ReportsScreen";
 import { LitrDropletSvg } from "./src/components/SvgVisuals";
+import { MobileSplashScreen } from "./src/components/MobileSplashScreen";
 import { MobileStoreProvider, useMobileStore } from "./src/context/MobileStoreContext";
 import { COLORS } from "./src/theme";
 
@@ -15,12 +16,14 @@ type TabKey = "home" | "pumps" | "tanks" | "sales" | "reports";
 
 function MobileShell() {
   const [activeTab, setActiveTab] = useState<TabKey>("home");
+  const [showSplash, setShowSplash] = useState(true);
   const { toast, clearToast } = useMobileStore();
 
   return (
     <View style={Platform.OS === "web" ? styles.webBackdrop : styles.nativeFill}>
       <SafeAreaView style={Platform.OS === "web" ? styles.phoneFrame : styles.root}>
         <StatusBar style="light" />
+        {showSplash && <MobileSplashScreen onFinish={() => setShowSplash(false)} />}
 
         {/* Top Header matching reference mockups */}
         <View style={styles.header}>

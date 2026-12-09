@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { LitrStoreProvider } from "@/components/LitrStoreProvider";
 import { AppShell } from "@/components/AppShell";
+import { SplashScreen } from "@/components/SplashScreen";
 
 export const metadata: Metadata = {
   title: "Litr — Fuel Station Management",
@@ -17,6 +18,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="antialiased">
+        <SplashScreen />
         <LitrStoreProvider>
           <AppShell>{children}</AppShell>
         </LitrStoreProvider>
