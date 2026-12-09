@@ -1,6 +1,6 @@
 schema_version: "2.3"
-baseline_version: "0.1.0"
-record_digest: "561ae4cde3cbe0ef8f1896bc24c7018272da72da6aa33b6dbe37237e5de05035"
+baseline_version: "0.2.0"
+record_digest: "e5bee91461e2d5aef1d2828abb9b503eb1be884d7f4aa499d19c62ef9c97be37"
 project:
   id: "PRJ-LITR-001"
   name: "Litr"
@@ -60,7 +60,7 @@ lifecycle:
   production_posture: "ELIGIBLE_WHEN_APPROVED"
   spike_expires_at: null
   development_lock: "UNLOCKED"
-  deployment_lock: "LOCKED"
+  deployment_lock: "UNLOCKED"
 classification_levels: [PUBLIC, INTERNAL, CONFIDENTIAL, SENSITIVE, RESTRICTED]
 assets:
   - id: "AST-001"
@@ -535,7 +535,7 @@ monitoring:
     provider: "NONE"
     owner: "Caleb Benjamin Akakpo"
     configuration_status: "NOT_CONFIGURED"
-    baseline_version: "0.1.0"
+    baseline_version: "0.2.0"
     record_digest: null
     environments: ["development", "staging", "production"]
     handed_off_at: null
@@ -656,11 +656,19 @@ engineering:
 approval:
   decision: "APPROVED"
   approver: "Caleb Benjamin Akakpo"
-  approved_at: "2026-12-09T10:53:00Z"
-  baseline_version: "0.1.0"
-  record_digest: "561ae4cde3cbe0ef8f1896bc24c7018272da72da6aa33b6dbe37237e5de05035"
+  approved_at: "2026-12-09T11:51:00Z"
+  baseline_version: "0.2.0"
+  record_digest: "e5bee91461e2d5aef1d2828abb9b503eb1be884d7f4aa499d19c62ef9c97be37"
   scope:
     - "development"
     - "staging"
+    - "production"
   expires_at: null
-changes: []
+changes:
+  - id: "CHG-001"
+    type: "MODIFIED"
+    material: true
+    summary: "Expanded approval scope to include production and unlocked deployment_lock for Vercel Production deployment."
+    security_impact: "HIGH"
+    affected_ids: ["CMP-001", "CMP-003", "CTL-DEP-001", "GATE-004"]
+    status: "APPROVED"
